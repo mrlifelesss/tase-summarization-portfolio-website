@@ -15,6 +15,10 @@ export default function ReportDetailsCard({ report, onBack }: ReportDetailsCardP
   const mayaReportUrl = buildMayaReportUrl(report.report_id);
   const pageId = report.page_id ?? report.report_id;
 
+  const hasTier2 = Boolean(report.payload.tier2?.summary_text);
+  const hasEducational = Boolean(report.payload.tier2?.educational_narrative);
+  const hasTier3 = Boolean(report.payload.tier3_professional_analysis);
+
   const copyLink = async () => {
     const value = `${window.location.origin}${window.location.pathname}#/reports/${report.form_slug}/${pageId}`;
     try {
@@ -79,20 +83,15 @@ export default function ReportDetailsCard({ report, onBack }: ReportDetailsCardP
                 {report.title}
               </p>
             )}
-            <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-600">{meta.description}</p>
 
-            <dl className="mt-6 grid gap-4 text-sm text-slate-600 sm:grid-cols-3">
+            <dl className="mt-6 grid gap-4 text-sm text-slate-600 sm:grid-cols-2">
               <div>
                 <dt className="text-xs uppercase tracking-[0.18em] text-slate-400">Filing date</dt>
                 <dd className="mt-1 font-mono text-slate-900">{report.date_display ?? "Unknown"}</dd>
               </div>
               <div>
-                <dt className="text-xs uppercase tracking-[0.18em] text-slate-400">Export timestamp</dt>
-                <dd className="mt-1 font-mono text-slate-900">{report.generated_at ?? "Unknown"}</dd>
-              </div>
-              <div>
-                <dt className="text-xs uppercase tracking-[0.18em] text-slate-400">Source path</dt>
-                <dd className="mt-1 truncate font-mono text-slate-900">{report.source_summary_path}</dd>
+                <dt className="text-xs uppercase tracking-[0.18em] text-slate-400">Report ID</dt>
+                <dd className="mt-1 font-mono text-slate-900">{pageId}</dd>
               </div>
             </dl>
           </div>
@@ -107,14 +106,18 @@ export default function ReportDetailsCard({ report, onBack }: ReportDetailsCardP
                 <div className="font-semibold text-slate-950">Tier 1</div>
                 <div className="mt-1">Headline-level summary for quick scanning.</div>
               </div>
-              <div className="rounded-2xl bg-white p-4">
-                <div className="font-semibold text-slate-950">Tier 2</div>
-                <div className="mt-1">Core explanatory summary plus educational context.</div>
-              </div>
-              <div className="rounded-2xl bg-white p-4">
-                <div className="font-semibold text-slate-950">Tier 3</div>
-                <div className="mt-1">Optional professional analysis when the summarizer produced it.</div>
-              </div>
+              {hasTier2 && (
+                <div className="rounded-2xl bg-white p-4">
+                  <div className="font-semibold text-slate-950">Tier 2</div>
+                  <div className="mt-1">Core explanatory summary plus educational context.</div>
+                </div>
+              )}
+              {hasTier3 && (
+                <div className="rounded-2xl bg-amber-50 p-4">
+                  <div className="font-semibold text-amber-900">Tier 3</div>
+                  <div className="mt-1 text-amber-800">Professional analysis included.</div>
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -124,33 +127,33 @@ export default function ReportDetailsCard({ report, onBack }: ReportDetailsCardP
         <div className="space-y-6">
           <LayerCard icon={<FileText className="h-4 w-4" />} label="Tier 1" title={report.payload.tier1_one_liner ?? "No tier 1 summary"} strong />
 
-          {report.payload.tier2?.summary_text && (
+          {hasTier2 && (
             <LayerCard
               icon={<FileText className="h-4 w-4" />}
               label="Tier 2 summary"
-              title={report.payload.tier2.summary_text}
+              title={report.payload.tier2!.summary_text!}
             />
           )}
 
-          {report.payload.tier3_professional_analysis && (
+          {hasTier3 && (
             <LayerCard
               icon={<Sparkles className="h-4 w-4" />}
               label="Tier 3 analysis"
-              title={report.payload.tier3_professional_analysis}
+              title={report.payload.tier3_professional_analysis!}
               accent
             />
           )}
         </div>
 
         <div>
-          {report.payload.tier2?.educational_narrative && (
+          {hasEducational && (
             <section className="rounded-[2rem] border border-emerald-200 bg-emerald-50/70 p-6 shadow-sm">
               <div className="flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.18em] text-emerald-700">
                 <GraduationCap className="h-4 w-4" />
                 Educational context
               </div>
               <p className="mt-4 text-sm leading-7 text-emerald-950" dir="rtl" lang="he">
-                {report.payload.tier2.educational_narrative}
+                {report.payload.tier2!.educational_narrative}
               </p>
             </section>
           )}
@@ -169,15 +172,26 @@ export default function ReportDetailsCard({ report, onBack }: ReportDetailsCardP
               Original filing metadata and the external source page come from TASE Maya. The PDF embedded below is the
               local archived version used in this system.
             </p>
-            <a
-              href={mayaReportUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-2 text-sm font-medium text-slate-900 underline-offset-4 hover:underline"
-            >
-              <ExternalLink className="h-4 w-4" />
-              Link To Source
-            </a>
+            <div className="flex flex-wrap items-center gap-4">
+              <a
+                href={mayaReportUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 text-sm font-medium text-slate-900 underline-offset-4 hover:underline"
+              >
+                <ExternalLink className="h-4 w-4" />
+                Link To Source
+              </a>
+              <a
+                href={pdfUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 underline-offset-4 hover:text-slate-900 hover:underline"
+              >
+                <ExternalLink className="h-4 w-4" />
+                Open PDF in new tab
+              </a>
+            </div>
             <div className="overflow-hidden rounded-[1.5rem] border border-slate-200">
               <iframe src={pdfUrl} title={`${report.report_id} PDF`} className="h-[760px] w-full bg-white" />
             </div>

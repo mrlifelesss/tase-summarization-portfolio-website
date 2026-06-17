@@ -229,6 +229,9 @@ export default function App() {
     window.location.hash = path;
   };
 
+  const buildReportHref = (report: ReportIndexRecord) =>
+    `#/reports/${report.form_slug}/${getPageId(report)}`;
+
   const openReport = (report: ReportIndexRecord) => {
     navigateTo(`/reports/${report.form_slug}/${getPageId(report)}`);
   };
@@ -252,7 +255,7 @@ export default function App() {
                       <span lang="he" dir="rtl">נתחו את הודעות הבורסה בשניות</span>
                     </div>
                     <h1 className="mt-6 max-w-3xl font-heading text-5xl font-bold tracking-tight text-slate-950 sm:text-6xl">
-                      TASE filing summaries, exported from a deterministic document-processing workflow.
+                      Automated intelligence on every TASE filing.
                     </h1>
                     <p className="mt-6 max-w-2xl text-base leading-8 text-slate-600">
                       This site presents summaries generated from selected TASE filings. The underlying workflow parses
@@ -410,7 +413,7 @@ export default function App() {
                     manifest={manifest}
                   />
                   <ErrorBoundary>
-                    <ReportsList reports={filteredReports} onOpenReport={openReport} />
+                    <ReportsList reports={filteredReports} onOpenReport={openReport} buildReportHref={buildReportHref} />
                   </ErrorBoundary>
                 </div>
               </div>

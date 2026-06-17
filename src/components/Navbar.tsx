@@ -11,8 +11,8 @@ type NavbarProps = {
 };
 
 const items = [
-  { path: "/", label: "Overview", icon: Home },
-  { path: "/reports", label: "Reports", icon: FileSearch2 },
+  { path: "/", hash: "#/", label: "Overview", icon: Home },
+  { path: "/reports", hash: "#/reports", label: "Reports", icon: FileSearch2 },
 ];
 
 export default function Navbar({ route, onNavigate, exportDateLabel }: NavbarProps) {
@@ -21,30 +21,35 @@ export default function Navbar({ route, onNavigate, exportDateLabel }: NavbarPro
   return (
     <header className="sticky top-0 z-40 border-b border-slate-900/10 bg-white/85 backdrop-blur">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-4 py-4 sm:px-6 lg:px-8">
-        <button className="text-left" onClick={() => onNavigate("/")}>
+        <a
+          href="#/"
+          className="text-left"
+          onClick={(e) => { e.preventDefault(); onNavigate("/"); }}
+        >
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-slate-900 text-white">
               <Database className="h-5 w-5" />
             </div>
             <div>
               <div className="font-heading text-base font-bold tracking-tight text-slate-950">
-                TASE Summary Archive
+                TASE Filing Intelligence
               </div>
               <div className="text-xs text-slate-500">
-                Filing summary explorer
+                Automated disclosure analysis
               </div>
             </div>
           </div>
-        </button>
+        </a>
 
         <nav className="hidden items-center gap-2 rounded-full border border-slate-200 bg-white/90 p-1 sm:flex">
           {items.map((item) => {
             const active = currentPath === item.path;
             const Icon = item.icon;
             return (
-              <button
+              <a
                 key={item.path}
-                onClick={() => onNavigate(item.path)}
+                href={item.hash}
+                onClick={(e) => { e.preventDefault(); onNavigate(item.path); }}
                 className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition ${
                   active
                     ? "bg-slate-900 text-white"
@@ -53,7 +58,7 @@ export default function Navbar({ route, onNavigate, exportDateLabel }: NavbarPro
               >
                 <Icon className="h-4 w-4" />
                 <span>{item.label}</span>
-              </button>
+              </a>
             );
           })}
           <a
