@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowRight, ChevronDown, ChevronUp, FolderSearch, Sparkles } from "lucide-react";
 
 import { getFormMeta } from "../lib/db";
 import type { ReportIndexRecord } from "../lib/types";
 
 const TIER3_LIMIT = 320;
+const PAGE_SIZE = 50;
 
 type ReportsListProps = {
   reports: ReportIndexRecord[];
@@ -13,6 +14,12 @@ type ReportsListProps = {
 };
 
 export default function ReportsList({ reports, onOpenReport, buildReportHref }: ReportsListProps) {
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+
+  useEffect(() => {
+    setVisibleCount(PAGE_SIZE);
+  }, [reports]);
+
   if (reports.length === 0) {
     return (
       <div className="rounded-[2rem] border border-dashed border-slate-300 bg-white p-12 text-center shadow-sm">
@@ -25,9 +32,12 @@ export default function ReportsList({ reports, onOpenReport, buildReportHref }: 
     );
   }
 
+  const visibleReports = reports.slice(0, visibleCount);
+  const remainingCount = reports.length - visibleReports.length;
+
   return (
     <div className="space-y-4">
-      {reports.map((report) => (
+      {visibleReports.map((report) => (
         <ReportCard
           key={`${report.form_slug}:${report.page_id ?? report.report_id}`}
           report={report}
@@ -35,6 +45,17 @@ export default function ReportsList({ reports, onOpenReport, buildReportHref }: 
           buildReportHref={buildReportHref}
         />
       ))}
+      {remainingCount > 0 && (
+        <div className="flex justify-center pt-2">
+          <button
+            onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}
+            className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-6 py-3 text-sm font-medium text-slate-700 shadow-sm transition hover:border-slate-900 hover:text-slate-950"
+          >
+            <ChevronDown className="h-4 w-4" />
+            <span>Load more ({remainingCount.toLocaleString()} remaining)</span>
+          </button>
+        </div>
+      )}
     </div>
   );
 }

@@ -174,11 +174,12 @@ export default function App() {
 
     const nextReports = reports.filter((report) => {
       if (query) {
-        const haystack = [report.company, report.report_id, report.tier1_one_liner, report.summary_text]
-          .concat(report.page_id ? [report.page_id] : [])
-          .filter(Boolean)
-          .join(" ")
-          .toLocaleLowerCase();
+        const haystack =
+          report.search_haystack ??
+          [report.company, report.report_id, report.page_id, report.tier1_one_liner, report.summary_text]
+            .filter(Boolean)
+            .join(" ")
+            .toLocaleLowerCase();
         if (!haystack.includes(query)) {
           return false;
         }
@@ -207,8 +208,8 @@ export default function App() {
       if (filters.sortBy === "company") {
         return left.company.localeCompare(right.company, "he");
       }
-      const leftTime = new Date(left.date_iso ?? 0).getTime();
-      const rightTime = new Date(right.date_iso ?? 0).getTime();
+      const leftTime = left.date_ms ?? new Date(left.date_iso ?? 0).getTime();
+      const rightTime = right.date_ms ?? new Date(right.date_iso ?? 0).getTime();
       return filters.sortBy === "oldest" ? leftTime - rightTime : rightTime - leftTime;
     });
 

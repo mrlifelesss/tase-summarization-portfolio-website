@@ -115,7 +115,16 @@ export async function loadManifest(): Promise<ExportManifest> {
 
 export async function loadIndex(): Promise<ReportIndexRecord[]> {
   if (!indexPromise) {
-    indexPromise = fetchJson<ReportIndexRecord[]>(buildDataUrl("index.json"));
+    indexPromise = fetchJson<ReportIndexRecord[]>(buildDataUrl("index.json")).then((records) =>
+      records.map((record) => ({
+        ...record,
+        search_haystack: [record.company, record.report_id, record.page_id, record.tier1_one_liner, record.summary_text]
+          .filter(Boolean)
+          .join(" ")
+          .toLocaleLowerCase(),
+        date_ms: record.date_iso ? new Date(record.date_iso).getTime() : 0,
+      })),
+    );
   }
   return indexPromise;
 }

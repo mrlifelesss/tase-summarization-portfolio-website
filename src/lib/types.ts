@@ -31,6 +31,8 @@ export type ReportIndexRecord = {
   tier3_professional_analysis: string | null;
   report_path: string;
   pdf_path: string | null;
+  search_haystack?: string;
+  date_ms?: number;
 };
 
 export type ReportDetail = {
