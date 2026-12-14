@@ -13,7 +13,8 @@ export function redirectPortfolioOnLoad(): boolean {
   }
 
   const fragmentPath = location.hash.slice(1);
-  const oldPath = fragmentPath || location.pathname;
+  const incomingPath = fragmentPath || location.pathname;
+  const oldPath = incomingPath.length > 1 ? incomingPath.replace(/\/$/, '') : incomingPath;
   if (reportPath.test(oldPath) && !migratedReports.has(oldPath)) {
     if (!fragmentPath) {
       // The original app reads report routes from the fragment.
