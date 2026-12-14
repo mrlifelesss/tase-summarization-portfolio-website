@@ -39,6 +39,12 @@ The app reads from `public/data/`, which should be synced from:
 
 The app is static-hosting friendly and suitable for AWS Amplify.
 
+The legacy production site forwards migrated report bookmarks to Bursa. Before
+redeploying after a change to the Bursa archive, refresh
+`src/merged-report-paths.json` with the sorted, unique
+`/reports/{form_slug}/{page_id}` paths from the production
+[`/portfolio/previews` response](https://dtshf99kma.execute-api.us-east-1.amazonaws.com/prod/portfolio/previews).
+
 Build command:
 
 ```bash
